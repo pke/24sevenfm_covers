@@ -338,6 +338,13 @@ const METADATA_RESOLUTIONS = Object.freeze([
         suppress: true,
     }),
     Object.freeze({
+        // Bergersen identifies Sun as his second solo album, not the unrelated
+        // same-title films or TV series returned by screen-title searches.
+        album: "Sun",
+        artist: "Thomas Bergersen",
+        suppress: true,
+    }),
+    Object.freeze({
         album: "Unearthed",
         artist: "E.S. Posthumus",
         suppress: true,
