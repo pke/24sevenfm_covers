@@ -432,6 +432,14 @@ const METADATA_RESOLUTIONS = Object.freeze([
 // matching, media hints, or composer validation.
 const TRACK_METADATA_CORRECTIONS = Object.freeze([
     Object.freeze({
+        // The station feed has already replaced the Hawaiian okina with '?'.
+        // Restore the verified soundtrack spelling only for this album/credit.
+        album: "Chief Of War",
+        track: "Ka?iana Ascends",
+        artist: "Hans Zimmer & James Everingham",
+        canonicalTrack: "Ka\u02bbiana Ascends",
+    }),
+    Object.freeze({
         album: "Jurassic World: Fallen Kingdom",
         track: "At Jurassic World's End Credits\\Suite",
         artist: "Michael Giacchino",
