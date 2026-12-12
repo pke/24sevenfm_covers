@@ -838,6 +838,24 @@ function backdropTitleFor(album, track, artist = "") {
     return normalizedAlbum;
 }
 
+function starTrekCatalogTitle(album) {
+    // The catalogue adds film numbers omitted by these provider titles. Require
+    // the matching subtitle so a contradictory number cannot select another film.
+    const match = cleanMovieTitle(album).match(
+        /^Star Trek\s+(I|VII|VIII|IX|X|1|7|8|9|10)\s*:\s*(.+?)(\s+\((?:18|19|20|21)\d{2}\))?$/i);
+    if (!match) return "";
+    const subtitles = {
+        I: "The Motion Picture", 1: "The Motion Picture",
+        VII: "Generations", 7: "Generations",
+        VIII: "First Contact", 8: "First Contact",
+        IX: "Insurrection", 9: "Insurrection",
+        X: "Nemesis", 10: "Nemesis",
+    };
+    const subtitle = subtitles[match[1].toUpperCase()];
+    if (normalizedTitle(match[2]) !== normalizedTitle(subtitle)) return "";
+    return "Star Trek: " + subtitle + (match[3] || "");
+}
+
 function backdropTitleCandidatesFor(album, track, artist = "") {
     const quotedAlbumTitle = quotedOriginalMusicTitle(album);
     if (quotedAlbumTitle) return [quotedAlbumTitle];
@@ -881,6 +899,8 @@ function backdropTitleCandidatesFor(album, track, artist = "") {
             && normalizedTitle(catalogVolumeTitle) !== normalizedTitle(normalizedAlbum)) {
         return [normalizedAlbum, catalogVolumeTitle];
     }
+    const starTrekTitle = starTrekCatalogTitle(normalizedAlbum);
+    if (starTrekTitle) return [normalizedAlbum, starTrekTitle];
     // Soundtrack catalogues often retain a franchise/episode prefix that the
     // screen database omits (for example "Star Wars: Episode V - The Empire
     // Strikes Back"). Keep the complete album title first, then try the exact
@@ -896,6 +916,7 @@ function mediaHintForAlbum(album, artist = "") {
     const cleanedTitle = cleanMovieTitle(title);
     if (/\(\s*(?:video[\s-]*)?game\s*\)/i.test(title)) return "game";
     if (starTrekSeriesAlias(cleanedTitle)) return "tv";
+    if (starTrekCatalogTitle(cleanedTitle)) return "movie";
     if (tvSeasonIdentity(cleanedTitle)) return "tv";
     if (tvBookSoundtrackIdentity(title)) return "tv";
     if (/\banimated\s+(?:television\s+)?series\b/i.test(title)) return "tv";
