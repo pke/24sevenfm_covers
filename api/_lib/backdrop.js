@@ -53,6 +53,15 @@ const METADATA_RESOLUTIONS = Object.freeze([
         hint: "movie",
     }),
     Object.freeze({
+        // Sony's 1995 soundtrack includes Santana's existing song Bella;
+        // its performer need not be credited as the film's score composer.
+        album: "Desperado",
+        track: "Bella",
+        artist: "Carlos Santana",
+        title: "Desperado (1995)",
+        hint: "movie",
+    }),
+    Object.freeze({
         album: "London",
         track: "I Luv U",
         artist: "Crystal Method, The",
