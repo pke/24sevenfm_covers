@@ -108,6 +108,13 @@ const METADATA_RESOLUTIONS = Object.freeze([
         hint: "movie",
     }),
     Object.freeze({
+        // Sony's companion soundtrack includes I Salonisti and other performers
+        // as well as Horner's score for the 1997 film, not a separate 1998 film.
+        album: "Back to Titanic",
+        title: "Titanic (1997)",
+        hint: "movie",
+    }),
+    Object.freeze({
         album: "Naked Gun 2 1/2, The",
         artist: "Ira Newborn",
         title: "The Naked Gun 2½: The Smell of Fear (1991)",
@@ -763,7 +770,8 @@ function metadataResolutionFor(album, track, artist) {
             // A missing composer cannot safely disprove a known false positive.
             // Keep a different supplied composer eligible for normal resolution.
             if (field === "artist" && entry.suppress && !normalizedTitle(values.artist)) return true;
-            return normalizedTitle(entry[field]) === normalizedTitle(values[field]);
+            const canonical = value => field === "album" ? unrotateTitleArticle(value) : value;
+            return normalizedTitle(canonical(entry[field])) === normalizedTitle(canonical(values[field]));
         })) || null;
 }
 
@@ -937,6 +945,7 @@ function mediaHintForAlbum(album, artist = "") {
 function unrotateTitleArticle(title) {
     return String(title || "")
         .replace(/^(.+),\s*more\s+music\s+from$/i, "More music from $1")
+        .replace(/^(.+),\s*back\s+to$/i, "Back to $1")
         .replace(
         /^(.+),\s*(The|A|An)(\s+\((?:18|19|20|21)\d{2}\))?(\s*[:\-–—]\s*.+)?$/i,
         "$2 $1$3$4");
