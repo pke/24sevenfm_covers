@@ -4,8 +4,13 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { createHandler } = require("./_lib/backdrop");
 
-test("Angela Lansbury's Beauty and the Beast selects the 1991 film in both artwork orientations", async () => {
+test("the original Beauty and the Beast recordings select the 1991 film in both artwork orientations", async () => {
     for (const album of ["Beauty & The Beast", "Beauty And The Beast", "Beauty &amp; The Beast"])
+        for (const [track, artist] of [
+            ["Beauty And The Beast", "Angela Lansbury"],
+            ["Gaston", "Jesse Corti, Richard White & Chorus"],
+            ["Gaston", "Jesse Corti, Richard White &amp; Chorus"],
+        ])
         for (const portrait of [false, true]) {
             const requests = [];
             const handler = createHandler({
@@ -36,7 +41,7 @@ test("Angela Lansbury's Beauty and the Beast selects the 1991 film in both artwo
             });
             const res = { statusCode: 200, setHeader() {}, end(body) { this.body = JSON.parse(body); } };
             await handler({ method: "GET", headers: {}, query: {
-                album, track: "Beauty And The Beast", artist: "Angela Lansbury",
+                album, track, artist,
                 providers: "fanart,tmdb,tvmaze,steamgriddb",
                 ...(portrait ? { width: "882", height: "1256" } : { width: "1280", height: "720" }),
             } }, res);
@@ -45,11 +50,34 @@ test("Angela Lansbury's Beauty and the Beast selects the 1991 film in both artwo
             assert.equal(res.body.source, "fanart");
             assert.equal(res.body.backdrop, "https://assets.fanart.tv/fanart/beauty-1991"
                 + (portrait ? "-poster" : "") + ".jpg");
-            assert.equal(res.body.metadata.artist, "Angela Lansbury");
-            assert.equal(res.body.metadata.track, "Beauty And The Beast");
+            assert.equal(res.body.metadata.artist, artist.replace("&amp;", "&"));
+            assert.equal(res.body.metadata.track, track);
             assert.ok(!requests.some(request => request.pathname.includes("/person")
                 || request.pathname.includes("/external_ids") || request.hostname === "www.steamgriddb.com"));
         }
+});
+
+test("the Gaston recording mapping requires its verified album, song and complete performer credit", async () => {
+    for (const [album, track, artist] of [
+        ["Beauty And The Beast", "Gaston", "Luke Evans, Josh Gad & Chorus"],
+        ["Beauty And The Beast (2017)", "Gaston", "Jesse Corti, Richard White & Chorus"],
+        ["Beauty And The Beast: Unknown Collection", "Gaston", "Jesse Corti, Richard White & Chorus"],
+        ["Another Album", "Gaston", "Jesse Corti, Richard White & Chorus"],
+        ["Beauty And The Beast", "Another Song", "Jesse Corti, Richard White & Chorus"],
+        ["Beauty And The Beast", "Gaston", "Other Performer"],
+    ]) {
+        const requests = [];
+        const handler = createHandler({
+            env: { TMDB_READ_TOKEN: "test" },
+            fetchImpl: async url => { requests.push(new URL(url)); return Response.json({ results: [] }); },
+        });
+        const res = { statusCode: 200, setHeader() {}, end(body) { this.body = JSON.parse(body); } };
+        await handler({ method: "GET", headers: {}, query: { album, track, artist, providers: "tmdb" } }, res);
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.media, null);
+        assert.ok(requests.some(request => request.pathname === "/3/search/person"));
+        assert.ok(!requests.some(request => request.searchParams.get("primary_release_year") === "1991"));
+    }
 });
 
 test("the Lansbury mapping leaves other performers and explicitly different editions to normal matching", async () => {

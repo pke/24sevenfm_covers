@@ -33,6 +33,15 @@ const METADATA_RESOLUTIONS = Object.freeze([
         hint: "movie",
     }),
     Object.freeze({
+        // The original Gaston recording credits its singers, not score composer
+        // Alan Menken; this cast belongs to Disney's 1991 animated film.
+        album: "Beauty & The Beast",
+        track: "Gaston",
+        artist: "Jesse Corti, Richard White & Chorus",
+        title: "Beauty and the Beast (1991)",
+        hint: "movie",
+    }),
+    Object.freeze({
         album: "V",
         artist: "Joe Harnell",
         title: "V (1983)",
