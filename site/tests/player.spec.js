@@ -7672,6 +7672,11 @@ test.describe("the deployed player page", () => {
     test("countdown appears when enabled", async ({ page }) => {
         test.skip(localMode, "requires the deployed site and live station contracts");
         await page.goto("/player.html");
+        await page.locator("#remaining-time-enabled").check();
+        await expect(page.locator("#remaining-time-options"))
+            .toHaveAttribute("aria-hidden", "false");
+        await expect(page.locator("#remaining-time-options"))
+            .toHaveJSProperty("inert", false);
         await page.locator(
             'label.seg:has(input[name="remaining"][value="countdown"])').click();
         await expect(page.locator("#info-title")).not.toHaveText(/Loading/, { timeout: 60000 });
